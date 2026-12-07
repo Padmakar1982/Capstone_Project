@@ -765,3 +765,51 @@ python data/generate_data.py
 ```
 
 The generator should be committed unchanged, together with every generated CSV and JSON output file.
+
+# Part B: Predictive Modelling
+
+Part B consumes the untouched Part A `data/train.csv` and `data/test.csv`. All feature learning, model selection, early stopping and threshold selection use training data only. The test set is evaluated only after each stage's choices are fixed.
+
+## Reproduction order
+
+```bash
+python -m pip install -r requirements.txt
+PYTHONPATH=. python scripts/partB_eta.py
+PYTHONPATH=. python scripts/partB_cancel.py
+PYTHONPATH=. python scripts/partB_neural.py
+```
+
+On Windows PowerShell, set the repository import path first:
+
+```powershell
+$env:PYTHONPATH="."
+python scripts\partB_eta.py
+python scripts\partB_cancel.py
+python scripts\partB_neural.py
+```
+
+## Part B inputs and outputs
+
+| Stage | Inputs | Outputs |
+|---|---|---|
+| ETA regression | `train.csv`, `test.csv`, `restaurants.csv` | `eta_pipeline.joblib`, `partB_eta_model.md`, `experiment_log.csv` |
+| Cancellation risk | Same split and restaurant file | `cancel_pipeline.joblib`, `cancel_threshold.json`, `partB_cancel_risk.md` |
+| Neural challenger | Same split and fitted Stage 2 preprocessing | `cancel_mlp.pt`, `partB_neural_challenger.md` |
+
+## Modelling data dictionary
+
+| Field | Role in Part B |
+|---|---|
+| `delivery_time_min` | Stage 1 regression target; Stage 2 leakage exclusion |
+| `cancelled` | Stage 2 and Stage 3 positive-class target |
+| `refund_issued` | Excluded post-outcome leakage feature |
+| `order_id` | Excluded identifier |
+| `customer_id` | Excluded high-cardinality identity |
+| `restaurant_id` | Converted to training-only frequency and joined restaurant attributes |
+| `order_ts` | Converted to hour, peak flag, sine and cosine |
+| `distance_km` | Numeric input, interaction with rain, and distance band |
+| `prep_time_min` | Retained under the assumption that a live restaurant estimate is available |
+| `rider_load` | Retained under the assumption that dispatch load is available |
+| `city`, `weather`, `payment_mode`, `cuisine` | One-hot encoded categorical inputs |
+| `items`, `order_value_inr`, `promo_used` | Order-time numeric inputs |
+| `rating`, `avg_prep_min`, `price_tier` | Joined from `restaurants.csv` |

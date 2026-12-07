@@ -1,0 +1,5 @@
+{
+  "threshold": 0.5600000000000002,
+  "false_negative_cost_inr": 120,
+  "false_positive_cost_inr": 15
+}

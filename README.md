@@ -1592,3 +1592,31 @@ python scripts\partC_customer_intelligence.py
 ```
 
 The script reads `customers.csv`, `interactions.csv`, `anomaly_truth.csv`, `train.csv`, and `test.csv`, then writes `reports/partC_customer_intelligence.md`.
+
+
+# Part D: Support Assistant
+
+Inputs: `data/tickets.csv` (600 tickets), `data/help_center.json` (18 policies), `data/golden_set.json` (16 queries), `data/oos_questions.json` (8 unsupported queries).
+
+## Reproduction (PowerShell, from repository root)
+
+```powershell
+python -m pip install -r requirements.txt
+$env:PYTHONPATH="."
+python scripts\partD_build_index.py
+$env:PARTD_MODE="local"
+python scripts\partD_support_assistant.py
+```
+
+Local mode downloads the MiniLM embedding and MS MARCO cross-encoder models on first use; cache them before offline execution. Chroma collection is cosine with indexed strings `doc_id: text` and metadata category. The `chroma_store/` folder is ignored and rebuilt using the index script.
+
+## Deterministic lightweight fallback
+
+```powershell
+$env:PARTD_MODE="stub"
+python scripts\partD_support_assistant.py
+```
+
+This mode requires only numpy, pandas, scikit-learn and tabulate, uses TF-IDF and heuristic classification instead of neural models, and is explicitly identified in the report. It does **not** satisfy the neural-model/cross-encoder/Chroma evaluation requirements. It is provided for smoke testing.
+
+Human scores: fill the eight `human_score` cells in `reports/partD_human_review.csv` and rerun to calculate MAE and agreement.

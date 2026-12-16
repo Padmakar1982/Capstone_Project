@@ -1,0 +1,10 @@
+[
+{"question":"Do you deliver to London?","domain":"near"},
+{"question":"Can I order a birthday cake for delivery in Tokyo?","domain":"near"},
+{"question":"What is the rider's live GPS location for my order?","domain":"near"},
+{"question":"Can I pay using cryptocurrency?","domain":"near"},
+{"question":"What is the capital of France?","domain":"far"},
+{"question":"Who discovered Neptune?","domain":"far"},
+{"question":"How many moons does Jupiter have?","domain":"far"},
+{"question":"Explain the Pythagorean theorem.","domain":"far"}
+]

@@ -87,3 +87,122 @@ Status: Docker unavailable in the execution environment.
 Docker build, container execution, and container health checks could not be performed because the Docker CLI was not available.
 The repository includes a Dockerfile configured to start the FastAPI application using Uvicorn on port 8000.
 Alternative verification: The application will be tested locally using FastAPI TestClient and Uvicorn. Successful local tests demonstrate application functionality but do not establish Docker container compatibility.
+
+# Part E: Final Local Verification Results
+
+**Verification date:** 19 December 2026  
+**Environment:** Windows PowerShell  
+**Project:** Zomato-Style Order Intelligence Capstone
+
+## 1. Release Gate Verification
+
+### Normal release-gate execution
+
+Command: `python -m mlops.pipeline_gates`
+
+Result: `PASS: all release gates`
+
+**Status: PASS**
+
+### Deliberately failing release-gate execution
+
+Command: `python -m mlops.pipeline_gates --inject-constant`
+
+Results:
+- FAIL: data gate: items deliberately constant
+- eta: constant input feature items
+- cancel: constant input feature items
+
+**Status: PASS (expected failure correctly detected)**
+
+The release-gate mechanism successfully identified deliberately corrupted input data.
+
+## 2. Model Performance
+
+Command: `python -m scripts.partE_serving_and_responsible_ai`
+
+| Metric | Result |
+|---|---:|
+| ETA RMSE | 4.9810 minutes |
+| Cancellation PR-AUC | 0.3385 |
+| Shifted-distance PSI | 9.5366 |
+| Fairness selection ratio | 0.7304 |
+
+The shifted-distance PSI exceeds the significant-drift threshold of 0.20.
+
+The fairness selection ratio falls below 0.80 and requires further investigation.
+
+## 3. API Verification
+
+Command: `python -m tests.api_checks`
+
+**Result: PASS**
+
+Verified:
+- GET endpoints return HTTP 200.
+- Support endpoint returns HTTP 200.
+- Invalid input returns HTTP 422.
+- Prompt-injection attempts are refused.
+- Five ETA predictions match offline predictions within 1e-9.
+- Five cancellation probabilities match offline predictions within 1e-9.
+
+## 4. Monitoring Results
+
+A total of 200 prediction requests were executed.
+
+| Metric | Result |
+|---|---:|
+| Total predictions | 200 |
+| Total errors | 0 |
+| Cancellation flag rate, last 100 | 0.40 |
+| P50 latency | 13.9541 ms |
+| P95 latency | 17.6257 ms |
+| P99 latency | 23.4798 ms |
+
+P99 latency is monitored because it captures unusually slow requests that average latency can conceal.
+
+### Prediction Logging
+
+Twenty sample JSON log entries were generated.
+
+The inspected entries contain:
+- Timestamp
+- Model version
+- Endpoint
+- Prediction
+- Confidence
+- Latency in milliseconds
+
+No raw request bodies or customer identifiers appear in the supplied sample.
+
+## 5. Docker Verification
+
+Command: `docker build -t capstone-part-e .`
+
+**Result:** CommandNotFoundException
+
+**Status:** Docker unavailable in the execution environment.
+
+Docker build, container execution, and container health checks could not be performed because the Docker CLI was not available.
+
+Local FastAPI TestClient verification completed successfully. This establishes local application behavior but does not verify container compatibility.
+
+## 6. Responsible AI Findings
+
+The cancellation-risk model has a fairness selection ratio of 0.7304, below the required review threshold of 0.80.
+
+Recommended mitigation:
+- Investigate city-level selection, true-positive and false-positive rates.
+- Assess uncertainty caused by small positive-class samples.
+- Evaluate calibration or data improvements using a separate validation dataset.
+- Retain human oversight for high-risk cancellation decisions.
+
+## 7. Overall Verification Status
+
+**Local model-dependent verification: PASSED**
+
+**Items requiring follow-up:**
+1. Investigate the fairness selection-ratio finding.
+2. Document Docker unavailability.
+3. Verify the required Git commit history.
+4. Resolve the previously observed scikit-learn model-version warning before production deployment.

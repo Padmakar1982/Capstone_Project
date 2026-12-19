@@ -1620,3 +1620,52 @@ python scripts\partD_support_assistant.py
 This mode requires only numpy, pandas, scikit-learn and tabulate, uses TF-IDF and heuristic classification instead of neural models, and is explicitly identified in the report. It does **not** satisfy the neural-model/cross-encoder/Chroma evaluation requirements. It is provided for smoke testing.
 
 Human scores: fill the eight `human_score` cells in `reports/partD_human_review.csv` and rerun to calculate MAE and agreement.
+
+# Part E: Order Intelligence Serving and MLOps
+
+This is a **merge-ready Part E overlay**. Copy its directories into the existing `Capstone_Project` root, retaining existing Part A–D files. It does **not** contain trained `.joblib` models. Only load joblib artifacts from trusted sources.
+
+## Required local artifacts
+
+- `models/eta_pipeline.joblib`
+- `models/cancel_pipeline.joblib`
+- `models/cancel_threshold.json` (supplied, threshold 0.56)
+- `data/train.csv`, `data/test.csv`, `data/restaurants.csv`, `data/help_center.json`
+- `src/features.py`, `src/retrieval.py`, `src/support_assistant.py`, `guardrails/input_guard.py`, `guardrails/output_guard.py`
+
+## Reproduce from the repository root (PowerShell)
+
+```powershell
+python -m pip install -r requirements.txt
+$env:PYTHONPATH="."
+python -m mlops.pipeline_gates
+python -m mlops.pipeline_gates --inject-constant
+python -m scripts.partE_serving_and_responsible_ai
+python -m tests.api_checks
+python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+The first gate prints `PASS: all release gates` only when all thresholds pass; the deliberate constant-feature run prints `FAIL` and exits nonzero. The report command prints actual ETA RMSE, cancel PR-AUC, shifted-distance PSI and fairness ratio. The API check prints five-row parity and monitoring statistics. Uvicorn starts on port 8000.
+
+Open `http://localhost:8000/docs` for interactive API documentation and `http://localhost:8000/health` for health.
+
+## Endpoints
+
+`GET /`, `GET /health`, `GET /info`, `POST /predict/eta`, `POST /predict/cancel-risk`, `POST /support/ask`.
+
+Prediction request fields: restaurant_id, customer_id, order_ts, city, items, order_value_inr, distance_km, prep_time_min, rider_load, weather, payment_mode, promo_used; optional is_value_outlier (default 0). The live API requires complete nonmissing values and a valid weather category. Its feature transformer joins restaurant attributes and uses frozen training frequency counts.
+
+## Free-path choices
+
+- Saved scikit-learn/XGBoost pipelines; no hosted inference fees.
+- Support retrieval defaults to deterministic local TF-IDF (`PARTD_MODE=stub`). Set `PARTD_MODE=local` after downloading the sentence embedding and reranking models. The local retrieval module may download models on first use.
+- Docker is optional; if unavailable, document the limitation rather than inventing a health result.
+- Chroma is not bundled in this overlay and must be rebuilt by the Part D index script if that path is required.
+
+## Source-data dictionary
+
+See `docs/model_card_eta.md`, `docs/model_card_cancel_risk.md` and the generated privacy table for each field in all eight source datasets. Model cards and Part E report are regenerated with actual values locally.
+
+## Version control
+
+Make meaningful commits during genuine development; the required 12 commits over eight dates cannot be synthesized or backdated as evidence.

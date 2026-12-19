@@ -23,26 +23,67 @@ A reproducible food-delivery analytics and ML platform covering data quality, ET
 
 ## Installation and reproduction
 
+The Capstone Project is configured to run in a Python 3.13.9 environment. The following steps describe the environment setup, dependency installation, project execution, and verification process:
+Environment setup → Dependency installation → Data generation → Parts A–D → Part E verification → FastAPI server → API tests.
 Use Python with the dependencies in `requirements.txt`. Run from the repository root. The generator uses seed **2026**; modelling scripts use seed **42**.
 
 ### Windows PowerShell
 
 ```powershell
-python -m pip install -r requirements.txt
+# Create and activate the environment & Install dependencies
+python --version
+python -m venv .venv313
+.\.venv313\Scripts\Activate.ps1
+python -m pip install --upgrade pip setuptools wheel
+python -m pip install --only-binary=:all: -r requirements.txt
+python -m pip install --only-binary=:all: --upgrade imbalanced-learn
+python -m pip install --upgrade --only-binary=:all: shap
+python -m pip check
+python -c "import numpy, pandas, scipy, sklearn, imblearn, shap, xgboost, torch, fastapi; print('Imports successful')"
 $env:PYTHONPATH="."
+
+# Generate dataset
 python data/generate_data.py
+
+# Part A: Data cleaning and auditing
 python -m scripts.partA_clean_and_audit
+
+# Part B: Machine learning
 python -m scripts.partB_eta
 python -m scripts.partB_cancel
 python -m scripts.partB_neural
+
+# Part C: Customer intelligence
 python -m scripts.partC_customer_intelligence
+
+# Part D: Build semantic index
 python -m scripts.partD_build_index
+
+# Part D: Run local support assistant
 $env:PARTD_MODE="local"
 python -m scripts.partD_support_assistant
+
+# Execute MLOps and Part E verification
+# Validate model release gates and Deliberately failing release-gate execution
 python -m mlops.pipeline_gates
+python -m mlops.pipeline_gates --inject-constant
+
+# Run Part E verification
 python -m scripts.partE_serving_and_responsible_ai
 python -m tests.api_checks
-python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+
+# Run API tests (Open PowerShell Terminal 2)
+.\.venv313\Scripts\Activate.ps1
+
+$env:PYTHONPATH="."
+$env:PARTD_MODE="local"
+
+# Verify server health
+Invoke-RestMethod http://localhost:8000/health
+# Run API verification
+python -m tests.api_checks
+
 ```
 
 Some local language models must be downloaded before offline execution. For a lightweight Part D smoke test, set `PARTD_MODE="stub"`; it uses heuristic triage and TF-IDF retrieval rather than the full neural retrieval path.

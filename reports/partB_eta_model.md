@@ -99,4 +99,4 @@ Distance bands (missing distance is excluded from bands):
 Error spread should be communicated as a range, especially in the least reliable segment shown above. Limitations: synthetic relationships may not transfer to production, and estimates rely on prep time and rider load being available consistently.
 
 ## Artefact
-`models/eta_pipeline.joblib`: **0.04 MB**, SHA-256 `d761d4f6b8b7b03658642d5a5c280f11088c6a9433430351bbf4d8ade89db662`. Never load a model file from an untrusted source because joblib/pickle deserialization can execute code.
+`models/eta_pipeline.joblib`: **0.04 MB**, SHA-256 `5d3d3be2d37ba9f1bf89b9ef74a8b122a1093fe3a8e5dd3d4446620064c034f9`. Never load a model file from an untrusted source because joblib/pickle deserialization can execute code.

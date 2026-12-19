@@ -12,8 +12,10 @@ __pycache__/
 
 # Environment
 .env
+.env.*
 venv/
 .venv/
+.venv313/
 
 # Runtime logs
 logs/predictions.jsonl
@@ -24,3 +26,4 @@ chroma_store/
 # OS files
 .DS_Store
 Thumbs.db
+

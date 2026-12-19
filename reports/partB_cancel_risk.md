@@ -99,4 +99,4 @@ Local explanations (SHAP sum equals raw log-odds margin within 1e-4 for all rows
 Positive contributions raise operational risk; negative contributions reduce it.
 
 ## Artefact
-`cancel_pipeline.joblib` size 0.06 MB, SHA-256 `b9b1c512d21cde94ad3856c8e0cc87b4d974b88f789c153a8813e3bee61e76fc`. Threshold is in `models/cancel_threshold.json`. Never load joblib files from untrusted sources.
+`cancel_pipeline.joblib` size 0.06 MB, SHA-256 `ceb5e8cf2502a5a8e7ae8ffe048c9e1590db291e809091c8b05586723fbf062f`. Threshold is in `models/cancel_threshold.json`. Never load joblib files from untrusted sources.

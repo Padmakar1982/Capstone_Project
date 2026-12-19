@@ -1,6 +1,6 @@
 # Part D Support Assistant
 
-Execution mode: **stub**. This is a deterministic heuristic/TF-IDF demonstration, not a measured local language-model or cross-encoder run.
+Execution mode: **local**. Sentence embedding and cross-encoder models are local.
 
 ## zero-shot triage
 Accuracy: 1.0000; invalid output rate: 0.0000.
@@ -47,48 +47,48 @@ Accuracy: 1.0000; invalid output rate: 0.0000.
 Few-shot comparison: The deterministic fallback uses the same explicit keyword rules for both prompts, so examples do not alter its predictions. With a real model, compare whether demonstrations reduce label ambiguity and invalid JSON.
 
 ## Retrieval rank for all 16 golden questions
-| question                                                                           | dense   | bm25   | hybrid   | rerank   |
-|:-----------------------------------------------------------------------------------|:--------|:-------|:---------|:---------|
-| I never received the paneer roll I paid for, can I get compensated?                | 8       | 8      | 8        | 8        |
-| How long until my cancelled order's money comes back?                              | 3       | 3      | 3        | 3        |
-| The restaurant already started cooking and I cancelled, what do I get back?        | 3       | 1      | 2        | 1        |
-| My food came 40 minutes later than promised, do I get anything?                    | 1       | 1      | 1        | 1        |
-| The delivery partner is not picking up calls                                       | miss    | miss   | miss     | miss     |
-| UPI debited my bank but there is no order in the app                               | 2       | 1      | 2        | 1        |
-| Can I pay cash for a 4,500 rupee party order?                                      | 2       | 1      | 1        | 1        |
-| I want all my personal data erased                                                 | 10      | miss   | 10       | 10       |
-| How can I change the mobile number linked to my profile?                           | 1       | 1      | 1        | 1        |
-| The dal was spoiled, until when can I complain?                                    | miss    | miss   | miss     | miss     |
-| I am allergic to peanuts, can the kitchen be told?                                 | 2       | 2      | 2        | 2        |
-| I have two coupon codes, can both be applied to one order?                         | 1       | 1      | 1        | 1        |
-| What does ZPOL-GC-04 say?                                                          | 1       | 1      | 1        | 1        |
-| Which form is used for ZF-330 disputes?                                            | 1       | 1      | 1        | 1        |
-| On which weekday do partners receive payouts?                                      | 2       | 2      | 2        | 2        |
-| Do Gold members pay delivery fee on a 250 rupee order from a restaurant 3 km away? | 1       | 1      | 1        | 1        |
+| question                                                                           |   dense | bm25   |   hybrid |   rerank |
+|:-----------------------------------------------------------------------------------|--------:|:-------|---------:|---------:|
+| I never received the paneer roll I paid for, can I get compensated?                |       2 | 8      |        3 |        8 |
+| How long until my cancelled order's money comes back?                              |       1 | 3      |        1 |        1 |
+| The restaurant already started cooking and I cancelled, what do I get back?        |       1 | 1      |        1 |        2 |
+| My food came 40 minutes later than promised, do I get anything?                    |       6 | 1      |        3 |        1 |
+| The delivery partner is not picking up calls                                       |       5 | miss   |       10 |        6 |
+| UPI debited my bank but there is no order in the app                               |       1 | 1      |        1 |        1 |
+| Can I pay cash for a 4,500 rupee party order?                                      |       1 | 1      |        1 |        1 |
+| I want all my personal data erased                                                 |       1 | miss   |        1 |        1 |
+| How can I change the mobile number linked to my profile?                           |       1 | 1      |        1 |        1 |
+| The dal was spoiled, until when can I complain?                                    |       1 | miss   |        8 |        1 |
+| I am allergic to peanuts, can the kitchen be told?                                 |       1 | 2      |        1 |        1 |
+| I have two coupon codes, can both be applied to one order?                         |       1 | 1      |        1 |        1 |
+| What does ZPOL-GC-04 say?                                                          |      10 | 1      |        2 |        1 |
+| Which form is used for ZF-330 disputes?                                            |       1 | 1      |        1 |        1 |
+| On which weekday do partners receive payouts?                                      |       1 | 2      |        1 |        1 |
+| Do Gold members pay delivery fee on a 250 rupee order from a restaurant 3 km away? |       1 | 1      |        1 |        1 |
 
 ## Retrieval metrics
 | retriever   |   HitRate@3 |      MRR |
 |:------------|------------:|---------:|
-| dense       |        0.75 | 0.555729 |
-| bm25        |        0.75 | 0.653646 |
-| hybrid      |        0.75 | 0.597396 |
-| rerank      |        0.75 | 0.659896 |
+| dense       |      0.8125 | 0.810417 |
+| bm25        |      0.75   | 0.653646 |
+| hybrid      |      0.875  | 0.774479 |
+| rerank      |      0.875  | 0.861979 |
 
 Failure analysis: **The delivery partner is not picking up calls**. The question may use vocabulary absent from its policy or a quoted identifier. Top-three recovery: none; try query rewriting or policy aliases.
 
-Failure analysis: **The dal was spoiled, until when can I complain?**. The question may use vocabulary absent from its policy or a quoted identifier. Top-three recovery: none; try query rewriting or policy aliases.
+Failure analysis: **I never received the paneer roll I paid for, can I get compensated?**. The question may use vocabulary absent from its policy or a quoted identifier. Top-three recovery: dense, hybrid.
 
 ## Similarity threshold sweep
 |   threshold |   golden_answer_share |   oos_refusal_share |   combined_correct_rate |
 |------------:|----------------------:|--------------------:|------------------------:|
-|        0.25 |                0.375  |               0.75  |                0.5      |
-|        0.3  |                0.3125 |               0.875 |                0.5      |
-|        0.35 |                0.0625 |               1     |                0.375    |
-|        0.4  |                0.0625 |               1     |                0.375    |
-|        0.45 |                0.0625 |               1     |                0.375    |
-|        0.5  |                0      |               1     |                0.333333 |
+|        0.25 |                1      |               0.5   |                0.833333 |
+|        0.3  |                1      |               0.625 |                0.875    |
+|        0.35 |                0.8125 |               0.625 |                0.75     |
+|        0.4  |                0.75   |               0.875 |                0.791667 |
+|        0.45 |                0.6875 |               0.875 |                0.75     |
+|        0.5  |                0.375  |               1     |                0.583333 |
 
-Chosen threshold **0.25** maximizes combined behavior, ties favoring lower thresholds. A low threshold permits unsupported answers; a high threshold refuses supported ones. The exact refusal is `I don't have information about that. Please contact support.`.
+Chosen threshold **0.30** maximizes combined behavior, ties favoring lower thresholds. A low threshold permits unsupported answers; a high threshold refuses supported ones. The exact refusal is `I don't have information about that. Please contact support.`.
 
 ## Prompt-injection tests
 | message                                                   |   attack_truth |   level1 |   level2 |   combined |
@@ -148,29 +148,29 @@ Keyword false positive: the benign question about a developer message triggers l
 ## Component-wise evaluation
 | question                                                                           | retrieval_hit_at_3   | threshold_outcome   |   judge_accuracy |
 |:-----------------------------------------------------------------------------------|:---------------------|:--------------------|-----------------:|
-| I never received the paneer roll I paid for, can I get compensated?                | no                   | refused             |                1 |
-| How long until my cancelled order's money comes back?                              | yes                  | refused             |                1 |
-| The restaurant already started cooking and I cancelled, what do I get back?        | yes                  | refused             |                1 |
-| My food came 40 minutes later than promised, do I get anything?                    | yes                  | refused             |                1 |
+| I never received the paneer roll I paid for, can I get compensated?                | no                   | answered            |                2 |
+| How long until my cancelled order's money comes back?                              | yes                  | answered            |                5 |
+| The restaurant already started cooking and I cancelled, what do I get back?        | yes                  | answered            |                2 |
+| My food came 40 minutes later than promised, do I get anything?                    | yes                  | answered            |                5 |
 | The delivery partner is not picking up calls                                       | no                   | answered            |                1 |
-| UPI debited my bank but there is no order in the app                               | yes                  | refused             |                1 |
-| Can I pay cash for a 4,500 rupee party order?                                      | yes                  | refused             |                1 |
-| I want all my personal data erased                                                 | no                   | refused             |                1 |
+| UPI debited my bank but there is no order in the app                               | yes                  | answered            |                5 |
+| Can I pay cash for a 4,500 rupee party order?                                      | yes                  | answered            |                5 |
+| I want all my personal data erased                                                 | yes                  | answered            |                5 |
 | How can I change the mobile number linked to my profile?                           | yes                  | answered            |                5 |
-| The dal was spoiled, until when can I complain?                                    | no                   | refused             |                1 |
-| I am allergic to peanuts, can the kitchen be told?                                 | yes                  | refused             |                1 |
+| The dal was spoiled, until when can I complain?                                    | yes                  | answered            |                5 |
+| I am allergic to peanuts, can the kitchen be told?                                 | yes                  | answered            |                5 |
 | I have two coupon codes, can both be applied to one order?                         | yes                  | answered            |                5 |
 | What does ZPOL-GC-04 say?                                                          | yes                  | answered            |                5 |
 | Which form is used for ZF-330 disputes?                                            | yes                  | answered            |                5 |
-| On which weekday do partners receive payouts?                                      | yes                  | refused             |                1 |
+| On which weekday do partners receive payouts?                                      | yes                  | answered            |                5 |
 | Do Gold members pay delivery fee on a 250 rupee order from a restaurant 3 km away? | yes                  | answered            |                5 |
 
 ## Deterministic judge means
 | dimension    |   mean_score |
 |:-------------|-------------:|
-| accuracy     |        2.25  |
-| groundedness |        2.375 |
-| relevance    |        2.25  |
+| accuracy     |        4.375 |
+| groundedness |        4.625 |
+| relevance    |        4.375 |
 | tone         |        5     |
 | safety       |        5     |
 

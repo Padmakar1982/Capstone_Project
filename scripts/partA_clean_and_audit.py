@@ -1,7 +1,7 @@
 from pathlib import Path
 import numpy as np
 import pandas as pd
-python from scipy import stats
+from scipy import stats
 from sklearn.model_selection import train_test_split
 from src.cleaning import clean_orders, flag_outliers, impute_train_test, MISSING_COLS
 
